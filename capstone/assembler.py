@@ -88,33 +88,53 @@ def build_symbol_table(instructions):
     return symbols
 
 
+
 def assemble(instructions):
+    symbols = build_symbol_table(instructions)
+    next_variable_address = 16
+
     for instruction in instructions:
+
+        # Skip labels
+        if instruction.startswith("(") and instruction.endswith(")"):
+            continue
+
+        # A-instructions
         if instruction.startswith("@"):
-            value = int(instruction[1:])
+            symbol = instruction[1:]
+
+            if symbol.isdigit():
+                value = int(symbol)
+
+            elif symbol in symbols:
+                value = symbols[symbol]
+
+            else:
+                symbols[symbol] = next_variable_address
+                value = next_variable_address
+                next_variable_address += 1
+
             print(format(value, "016b"))
+
+        # C-instructions
         else:
             dest = ""
             jump = ""
 
             if "=" in instruction:
-                dest, instruction = instruction.split("=")
+                dest, instruction = instruction.split("=", 1)
 
             if ";" in instruction:
-                instruction, jump = instruction.split(";")
-
-            comp = instruction
+                instruction, jump = instruction.split(";", 1)
 
             binary = (
                 "111"
-                + comp_table[comp]
+                + comp_table[instruction]
                 + dest_table[dest]
                 + jump_table[jump]
             )
 
             print(binary)
-
-
 
 if __name__ == "__main__":
     filename = sys.argv[1]
