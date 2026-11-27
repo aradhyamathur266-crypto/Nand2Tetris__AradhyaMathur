@@ -59,12 +59,13 @@ def clean_code(filename):
 
     with open(filename, "r") as file:
         for line in file:
-            line = line.split("//")[0].strip()
+            line = "".join(line.split("//")[0].split())
 
             if line:
                 instructions.append(line)
 
     return instructions
+
 
 
 def build_symbol_table(instructions):
@@ -78,15 +79,25 @@ def build_symbol_table(instructions):
         symbols[f"R{i}"] = i
 
     rom_address = 0
+    labels = set()
+
     for instruction in instructions:
         if instruction.startswith("(") and instruction.endswith(")"):
             label = instruction[1:-1]
-            symbols[label] = rom_address
+
+            if label in labels:
+                print(
+                    f"Warning: Duplicate label '{label}'",
+                    file=sys.stderr
+                )
+            else:
+                labels.add(label)
+                symbols[label] = rom_address
+
         else:
             rom_address += 1
 
     return symbols
-
 
 
 def assemble(instructions):
